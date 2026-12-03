@@ -58,6 +58,8 @@
 }
 
 :root {
+    /* Native <select> / form controls follow the page theme on Windows. */
+    color-scheme: light;
     --background: oklch(1 0 0);
     --foreground: oklch(0.145 0 0);
     --card: oklch(1 0 0);
@@ -94,6 +96,7 @@
 }
 
 .dark {
+    color-scheme: dark;
     --background: oklch(0.145 0 0);
     --foreground: oklch(0.985 0 0);
     /* Elevated above the page so cards / bordered panels read clearly. */
@@ -137,6 +140,14 @@
 
     body {
         @apply bg-background text-foreground;
+    }
+
+    /* Closed + open native selects: avoid white-on-white in dark mode
+       when the OS paints a light option list over inherited light text. */
+    select,
+    select option {
+        color: var(--foreground);
+        background-color: var(--background);
     }
 }
 
