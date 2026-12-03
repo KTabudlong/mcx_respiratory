@@ -1,7 +1,12 @@
 import type { Timestamp } from 'firebase/firestore';
 import { describe, expect, it } from 'vitest';
 
-import { getSignupStep, getUserStatus, isApproved } from '@/lib/account-status';
+import {
+    getSignupStep,
+    getUserStatus,
+    guestLandingPath,
+    isApproved,
+} from '@/lib/account-status';
 import type { UserProfile } from '@/types';
 
 const signedOut = {
@@ -38,6 +43,21 @@ describe('getSignupStep', () => {
                 hasContact: true,
             }),
         ).toBe('done');
+    });
+});
+
+describe('guestLandingPath', () => {
+    it('sends unfinished signup to /signup, not into the app', () => {
+        expect(guestLandingPath('verify', false)).toBe('/signup');
+        expect(guestLandingPath('profile', true, '/admin')).toBe('/signup');
+    });
+
+    it('sends finished accounts home (or back to where they came from)', () => {
+        expect(guestLandingPath('done', false)).toBe('/');
+        expect(guestLandingPath('done', true)).toBe('/admin');
+        expect(guestLandingPath('done', false, '/classes/abc')).toBe(
+            '/classes/abc',
+        );
     });
 });
 
