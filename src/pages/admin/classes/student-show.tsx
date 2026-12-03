@@ -4,9 +4,9 @@ import { toast } from 'sonner';
 
 import { MemberDetailsCard } from '@/components/admin/member-details-card';
 import { MemberPostsCard } from '@/components/admin/member-posts-card';
-import { RoleBadge } from '@/components/admin/role-badge';
 import { FormMessage } from '@/components/common/form-message';
 import { PageLoader } from '@/components/common/page-loader';
+import { RoleBadge } from '@/components/common/role-badge';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/use-auth';
