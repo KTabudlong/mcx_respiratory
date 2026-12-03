@@ -33,6 +33,12 @@ function useGroupQuery<T>(
 ) {
     const key = value ? `${group}:${field}:${value}` : null;
     const [snapshot, setSnapshot] = useState<Snapshot<T> | null>(null);
+    const [seenKey, setSeenKey] = useState(key);
+
+    if (key !== seenKey) {
+        setSeenKey(key);
+        setSnapshot(null);
+    }
 
     useEffect(() => {
         if (!key || !value) {
