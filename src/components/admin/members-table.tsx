@@ -1,9 +1,9 @@
 import { Check } from 'lucide-react';
 import { Link } from 'react-router';
 
-import { RoleBadge } from '@/components/admin/role-badge';
 import { DeleteButton, ViewButton } from '@/components/common/action-buttons';
 import { NativeSelect } from '@/components/common/native-select';
+import { RoleBadge } from '@/components/common/role-badge';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import {

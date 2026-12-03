@@ -2,6 +2,7 @@ import { Plus } from 'lucide-react';
 import { Link, useMatch, useNavigate } from 'react-router';
 
 import { NotificationsMenu } from '@/components/board/notifications-menu';
+import { CurrentUserBadges } from '@/components/common/current-user-badges';
 import { NativeSelect } from '@/components/common/native-select';
 import { ThemeToggle } from '@/components/common/theme-toggle';
 import { UserMenu } from '@/components/common/user-menu';
@@ -76,6 +77,7 @@ export function BoardTopBar() {
                     )}
                     <ThemeToggle />
                     <NotificationsMenu />
+                    <CurrentUserBadges classId={classId} />
                     <UserMenu />
                 </div>
             </div>

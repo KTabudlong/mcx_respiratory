@@ -5,6 +5,7 @@ import { Link, Outlet, useMatch } from 'react-router';
 import { AdminBreadcrumbs } from '@/components/admin/admin-breadcrumbs';
 import { AdminSidebar } from '@/components/admin/admin-sidebar';
 import { NotificationsMenu } from '@/components/board/notifications-menu';
+import { CurrentUserBadges } from '@/components/common/current-user-badges';
 import { ThemeToggle } from '@/components/common/theme-toggle';
 import { UserMenu } from '@/components/common/user-menu';
 import { Button } from '@/components/ui/button';
@@ -56,6 +57,7 @@ export default function AdminLayout() {
                     </Button>
                     <ThemeToggle />
                     <NotificationsMenu />
+                    <CurrentUserBadges classId={classId} />
                     <UserMenu />
                 </header>
                 <div className="flex-1 p-4 sm:p-6">

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { RoleBadge } from '@/components/admin/role-badge';
+import { RoleBadge } from '@/components/common/role-badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatDateTime } from '@/lib/dates';
 import { formatPhone } from '@/lib/phone';

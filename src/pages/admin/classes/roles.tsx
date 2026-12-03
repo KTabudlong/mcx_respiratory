@@ -3,12 +3,12 @@ import { useState } from 'react';
 import { useParams } from 'react-router';
 
 import { ClassPageHeader } from '@/components/admin/class-page-header';
-import { RoleBadge } from '@/components/admin/role-badge';
 import { RoleFormDialog } from '@/components/admin/role-form-dialog';
 import { DeleteButton, EditButton } from '@/components/common/action-buttons';
 import { ConfirmDialog } from '@/components/common/confirm-dialog';
 import { FormMessage } from '@/components/common/form-message';
 import { PageLoader } from '@/components/common/page-loader';
+import { RoleBadge } from '@/components/common/role-badge';
 import { Button } from '@/components/ui/button';
 import {
     Table,
