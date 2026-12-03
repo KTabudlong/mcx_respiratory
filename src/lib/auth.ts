@@ -20,8 +20,26 @@ export async function signUp(email: string, password: string) {
     await sendEmailVerification(user);
 }
 
-export function logIn(email: string, password: string) {
-    return signInWithEmailAndPassword(auth, email.trim(), password);
+export async function logIn(email: string, password: string) {
+    try {
+        await signInWithEmailAndPassword(auth, email.trim(), password);
+    } catch (error) {
+        // Wrong password / unknown email must leave them signed out so
+        // GuestOnly cannot bounce a leftover session to /signup.
+        if (auth.currentUser) {
+            await signOut(auth);
+        }
+
+        throw error;
+    }
+
+    // Pull emailVerified from the server so a finished account isn't stuck
+    // on /signup. Failure here must not undo a successful sign-in.
+    try {
+        await reloadCurrentUser();
+    } catch {
+        // Next page load / verify step will refresh.
+    }
 }
 
 export function logOut() {

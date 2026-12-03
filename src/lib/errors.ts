@@ -14,6 +14,8 @@ const MESSAGES: Record<string, string> = {
         'This account has been disabled. Contact your instructor.',
     'auth/too-many-requests':
         'Too many attempts. Wait a few minutes and try again.',
+    'auth/quota-exceeded':
+        'Email sending is temporarily limited. Wait a bit, check spam, or ask an instructor to verify you in Firebase.',
     'auth/network-request-failed':
         'Network error. Check your connection and try again.',
     'permission-denied': "You don't have permission to do that.",

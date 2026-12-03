@@ -11,6 +11,15 @@ type Snapshot<T> = { path: string; data: T | null; error: Error | null };
 // `data` is null when the document doesn't exist.
 export function useDocument<T>(path: string | null) {
     const [snapshot, setSnapshot] = useState<Snapshot<T> | null>(null);
+    // When the path changes (sign-out → same uid again), drop the old
+    // snapshot during render so we don't treat a stale "missing" result as
+    // final and bounce a finished account to /signup.
+    const [seenPath, setSeenPath] = useState(path);
+
+    if (path !== seenPath) {
+        setSeenPath(path);
+        setSnapshot(null);
+    }
 
     useEffect(() => {
         if (!path) {

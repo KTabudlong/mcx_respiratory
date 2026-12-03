@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { FormMessage } from '@/components/common/form-message';
 import { Button } from '@/components/ui/button';
@@ -13,6 +13,14 @@ export function VerifyEmailStep({ email }: { email: string }) {
         variant: 'error' | 'success';
     }>({ text: '', variant: 'success' });
     const [busy, setBusy] = useState(false);
+
+    // If Auth already marked them verified (common after password reset or
+    // a delayed link), leave this step without waiting for another click.
+    useEffect(() => {
+        void refreshUser();
+        // Mount only — refreshUser is recreated each render in AuthProvider.
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- once on enter
+    }, []);
 
     async function run(action: () => Promise<void>) {
         setBusy(true);

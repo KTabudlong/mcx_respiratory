@@ -37,8 +37,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const contact = useDocument<UserContact>(
         uid ? `userContacts/${uid}` : null,
     );
-    // Class rules need an active users doc, so wait for it.
-    const activeUid = profile.data?.deletedAt === null ? uid : null;
+    // Class rules need an active users doc, so wait for it. Missing
+    // deletedAt counts as active (same as == null in the rules).
+    const activeUid =
+        profile.data && profile.data.deletedAt == null ? uid : null;
     const admin = useDocument<{ id: string }>(
         activeUid ? `admins/${activeUid}` : null,
     );

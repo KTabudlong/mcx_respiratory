@@ -37,6 +37,25 @@ export function getSignupStep({
     return 'done';
 }
 
+// Where /login sends someone who already has a Firebase session.
+// Wrong password never reaches this — sign-in failed, so there is no new
+// session. Only a successful sign-in (or a stale one) lands here.
+export function guestLandingPath(
+    step: SignupStep,
+    hasAdminAccess: boolean,
+    from?: string | null,
+) {
+    if (step !== 'done') {
+        return '/signup';
+    }
+
+    if (from && from !== '/') {
+        return from;
+    }
+
+    return hasAdminAccess ? '/admin' : '/';
+}
+
 export type UserStatus = 'active' | 'pending' | 'deactivated';
 
 // Pending = in no class (super admins are never pending).
