@@ -75,39 +75,32 @@
 
 ## Continuity (rolling — agent updates on end session)
 
-**Last updated:** 2026-10-29
+**Last updated:** 2026-11-16
 
 ### Last session
 
-**2026-10-29 (session 9) — section 10 steps 6a / 6b pass; approve bug fixed; request time limits**
+**2026-11-16 (session 11) — finish manual test polish; merge + prod rules; dark mode; Pages CI fix**
 
-- **Tested (test project):** 6a (Treasurer without "Email and text selected students" → no checkboxes) and 6b (with it: select, Email (BCC), Copy addresses, Clear, header checkbox) pass.
-- **Built (checks + build green, 116 tests):**
-  - **Edit buttons:** shared icon-only blue pencil `EditButton` (`components/common/action-buttons.tsx`, optional `to` for links): comment edit, Roles, All classes, Moderation. The post "…" menu item left as is (menu item, like Delete there).
-  - **Roster selection bar** always shown to `students.message` roles; Email / Copy / Text / Clear disabled with a "Select at least 1 student…" hint (text + tooltip) until someone is ticked.
-  - **Bug: approving a student with a phone or SMS opt-in was permission-denied.** Cause: Firestore rules allow 10 document reads per write; the phone / consent check (join request read) pushed the member create to 11. Fix in `firestore.rules`: `isActive()` is one `get`, member create drops `existsAfter(role)` (getAfter denies if missing), "added" notification checks `getAfter(member).data.createdAt == request.time` instead of exists + existsAfter. **Deployed to the test project only.** Approve confirmed working.
-  - **Request time limit (30 s):** `save()` / `load()` in `src/lib/save.ts` wrap every write and one-off read (posts with new photos: 60 s); `useLoadTimeout` in all live data hooks. Message: "There's a problem reaching the server… try again later" (saves also say reload first so a queued write can't duplicate). Data that arrives later still shows.
-  - **Errors no longer vanish:** Firestore removes a row on screen before the server answers, so errors moved out of disappearing rows — join requests (error on the "Waiting to join" card), class requests (dialogs outside the empty state), post delete (also reported to the page).
-- **Found while testing:** pres's browser had an extension blocking Firestore (`ERR_BLOCKED_BY_CLIENT`); fixed by turning blockers off. That's what prompted the time limits.
+- **Tested (test project):** section 10 step 6c (Text selected) pass (optional Wi‑Fi phone host test skipped); archive flow works; user Activity / restore / comment preview exercised while polishing.
+- **Built (121 tests):** orange `DeletedBadge` / `ArchivedBadge`; Activity timestamped history + date filter + scroll; comment preview modal (eye) + OpenTab deep-link `?comment=`; archive/unarchive on class overview + All classes; `/pending` notice when a requested class is archived; gray Cancel/Dismiss on pending; **light/dark theme toggle** (board + admin top bars, persisted, dark contrast pass).
+- **Merge day:** `dev` → `main` (PR #6). **Firestore rules + indexes deployed to production** (`mcx-respiratory`). Includes edit history, tombstones, invites list for super admins, and the approve-with-phone access-limit trim.
+- **Pages deploy failed** on that merge: Vitest in CI had no `VITE_*` without `.env.local`. Fix on `dev`: `vitest run --mode production` (loads committed `.env.production`). **Not yet on `main`** — live site still shows Phase 0 until that commit is merged and Actions succeeds. Logged-out home should then be `/#/login`.
 
-**2026-10-26 (session 8)** — section 10 steps 1–5 pass. Built: why-pending reasons (invites rule, test only), icon-only red Delete / green Restore, Moderation search incl. comments + sortable headers + per-role row actions, admin-panel post edit page, restore comments on the board.
+**2026-11-05 (session 10)** — started; no end-session close-out (continued in session 11).
 
-**2026-10-22 (session 7)** — dashboard cards open pre-filtered pages (filters / tabs in the URL), Classes tabs Active / Archived / Requests + join-requests column, Active users card matches the filter.
-
-**2026-10-21 (session 6)** — test project `mcx-respiratory-test` + Mailtrap (super admin `superadmin@student.ccc.edu`; test accounts: Class A pres / treas / mod / stu1–3 / co-officers, Class B requester + prof, newbie pending). Built: optional class at sign-up, toasts, admin account menu, post edit history, comment tombstones, comment sort. **Those rules are on the test project only** (ROADMAP § Blocked).
+**2026-10-29 (session 9)** — section 10 steps 6a / 6b; approve-with-phone rules trim (test); 30 s request limits; blue pencils; roster selection bar.
 
 ### Resume here
 
-1. **User (test project, `npm run dev`), one step at a time:** quick re-check of 2026-10-29 changes (blue pencils; selection bar disabled + hint with nobody ticked; with a blocker on, a page shows the "problem reaching the server" message after ~30 s), then section 10 **step 6c — Text selected** (tick stu1b — now in Class A with phone + SMS opt-in — plus someone without: only stu1b listed, the other under "Not included"; Copy message; Copy numbers; optional Android "Open in Messages" via `npm run dev -- --host`), then **step 7 — super admin user page** (profile, phone, classes, recent posts, "Deleted" badges, pending reasons), then **section 11 — archive** Class A (board read-only: no posting / editing / voting, scores still show; pending invites to Class A disappear). Also worth re-checking: invite a brand-new account and approve a class request (heavy batches touched by the rules trim). Full checklist: 2026-10-21 chat ([Test project and feedback fixes](be64807d-4e1e-485a-9864-7b5cb0dd332d)). Fix what breaks.
-2. **Merge day:** user commits on `dev` and merges `dev` → `main`; agent deploys rules + indexes to production in the same step (`npx -y firebase-tools@latest deploy --only firestore --project default`, needs the user's approval). Includes the 2026-10-21 rules, the 2026-10-26 invites rule and the **2026-10-29 access-limit trim (without it, approving students with a phone fails on the live site)**.
-3. Next build candidates: super admin name/phone edit + change log; email delivery decision (EmailJS vs `mailto:`).
-4. Optional: backfill `score: 0` on pre-vote posts so **Top** includes them.
-5. **Phase 6** — Java + emulator rules tests (cover invites, notifications, edit history, tombstones), mobile/accessibility pass, invite the class.
+1. **User:** merge `dev` → `main` again (CI fix `ae22522` — Vitest `--mode production`). Confirm GitHub Actions Deploy succeeds, then open https://ktabudlong.github.io/mcx_respiratory/ — expect **Log in** when logged out (not “coming soon”). Spot-check live: dark mode toggle; approve a student with a phone.
+2. Next build candidates: super admin name/phone edit + change log; email delivery decision (EmailJS vs `mailto:`).
+3. Optional: backfill `score: 0` on pre-vote posts so **Top** includes them.
+4. **Phase 6** — Java + emulator rules tests (invites, notifications, edit history, tombstones), mobile/accessibility pass, invite the class.
 
 ### Caveats
 
 - GitHub Pages has no server rewrites → use a **hash router** (`/#/posts/123`).
-- Firebase web config is not secret: committed in `.env.production` for builds; `.env.local` (gitignored) for local dev. No GitHub repository variables needed.
+- Firebase web config is not secret: committed in `.env.production` for builds; `.env.local` (gitignored) for local dev. No GitHub repository variables needed. **`npm test` uses `--mode production`** so CI loads that file (Vitest's default `test` mode does not).
 - `ktabudlong.github.io` is already in Firebase Auth **authorized domains**; add any future custom domain there too (and change Vite `base` to `/`).
 - `npx shadcn add …` writes `import { cn } from "cn"` (TS 6 has no `baseUrl`) — fix to `@/lib/utils` after each add.
 - Laragon's `.test` URL won't work for this project; always use `npm run dev`.
