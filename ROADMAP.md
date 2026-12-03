@@ -26,9 +26,9 @@
 
 ## Short-term checklist
 
-**Planning last reviewed:** 2026-10-29
+**Planning last reviewed:** 2026-11-16
 
-**Current milestone:** Manual testing on the **test project** (sections 0–9 of the 2026-10-21 run pass; section 10 steps 1–5 pass 2026-10-26, 6a / 6b pass 2026-10-29; left: 6c text selected, step 7 user page, 11 archive). Then merge `dev` → `main` + production rules deploy, then Phase 6. 2026-10-21 changes need re-checking, and their rules go to production with the `dev` → `main` merge. Then Phase 6.
+**Current milestone:** Manual testing + merge day largely done (2026-11-16). Production Firestore rules deployed. **Left:** merge the CI Vitest fix (`dev` → `main`) so GitHub Pages leaves Phase 0; confirm live login + dark mode. Then Phase 6 (emulator, a11y, invite the class) and optional after-launch items.
 
 ### Planning — data model + UI ✅ 2026-10-08
 
@@ -201,9 +201,9 @@
 - [x] Deleted comments always show "[deleted]" (text moved to `archive/body`, author + moderators only; restore brings it back); moderation shows archived text
 - [x] Comment sort: Sort by Score / Date + ascending / descending (default score, highest first), every reply level
 - [x] Deploy 2026-10-21 rules to the **test** project
-- [ ] **Deploy 2026-10-21 rules to production together with the `dev` → `main` merge** (see Blocked / waiting)
-- [ ] (User) Re-check 2026-10-21 changes: sign up with no class; sidebar stays collapsed after reload; toasts on invite / decline / approve etc.; admin account menu + log out → login as another user lands on their home; search finds words in post text; edit a post twice → history dialog lists both with what changed; delete a comment with no replies → "[deleted]" stays, moderator restores it; comment Sort by Score / Date + direction
-- [ ] (User) Finish the 2026-10-21 test run: section 10 (admin panel: overview, moderation, email / text) and 11 (archive). **2026-10-22:** step 1 (super admin overview) done. **2026-10-26:** steps 2 (Class A overview), 3 (sidebar), 4 (moderation, with feedback built), 5 (comments-only role) done; next step 6 (email / text), step 7 (user page), then 11
+- [x] **Deploy 2026-10-21 (+ later) rules to production** with the 2026-11-16 `dev` → `main` merge
+- [x] (User) Re-check 2026-10-21 changes (covered across sessions 6–11 on the test project)
+- [x] (User) Finish the 2026-10-21 test run: section 10 (through 6c Text selected) and 11 (archive) — polished 2026-11-16
 - [x] Open question: "Comments (5)" while 4 visible on one post — resolved by tombstones (deleted comments stay as "[deleted]"), user confirmed 2026-10-22
 
 ### Decided + built 2026-10-22 (section 10 feedback)
@@ -240,9 +240,17 @@
 - [x] **Bug:** approving a student with a phone / SMS opt-in failed with permission-denied — the member-create rules needed 11 document reads (limit 10 per write). Rules trimmed: `isActive()` one `get`; member create drops `existsAfter(role)`; "added" notification checks `createdAt == request.time`. Deployed to the **test** project; approve confirmed
 - [x] 30 s request limit app-wide: `save()` / `load()` (`src/lib/save.ts`) on every write and one-off read (60 s for posts with new photos), `useLoadTimeout` in all live data hooks; "There's a problem reaching the server… try again later" message instead of endless loading / busy buttons
 - [x] Errors no longer lost when Firestore removes a row optimistically: join requests (card-level error), class requests (dialogs outside the empty state), post delete (also reported to the page)
-- [ ] **Deploy the 2026-10-29 rules to production with the `dev` → `main` merge** (see Blocked / waiting)
-- [ ] (User) Re-check: blue pencils open the right editors; selection bar disabled + hint with nobody selected; blocker on → "problem reaching the server" after ~30 s; invite a brand-new account and approve a class request still work (heavy batches)
-- [ ] (User) Section 10 step 6c: Text selected (stu1b has phone + SMS opt-in), Copy message / numbers, optional Android "Open in Messages"
+- [x] **Deploy the 2026-10-29 rules to production** with the 2026-11-16 merge
+- [x] (User) Section 10 step 6c: Text selected (Copy message / numbers); optional Android "Open in Messages" via host left optional
+- [ ] (User) After Pages is live: spot-check blue pencils / selection bar / 30 s timeout / invite + class-request approve on production if needed
+
+### Decided + built 2026-11-16 (session 11 — test polish + merge + dark mode)
+
+- [x] Orange `DeletedBadge` / `ArchivedBadge`; user Activity as timestamped history (date filter, max-h scroll, pending reasons under Activity); comment preview modal + board deep-link `?comment=`; restore posts/comments from Activity / preview
+- [x] Archive / Unarchive on class overview + All classes; `/pending` shows archived-class join-request notice; gray Cancel/Dismiss on pending
+- [x] Light / dark theme toggle (board + admin top bars, `localStorage`, no-flash script); dark surfaces + brighter destructive for contrast
+- [x] Merge `dev` → `main` (PR #6); production Firestore rules + indexes deployed
+- [x] CI: `npm test` uses `--mode production` so Vitest loads committed `.env.production` (fix on `dev`, awaiting merge to `main` so Pages leaves Phase 0)
 
 ### Phase 6 — Polish + launch (days 23–25)
 
@@ -272,9 +280,7 @@ User decisions: gallery (not inline) photos, max 3 per post; quotes + divider, n
 
 ## Blocked / waiting
 
-- Nothing blocking. Unused GitHub environment variables cleaned up (user, 2026-10-15).
-- Merge `dev` → `main` waits until the user finishes the Phase 2b–5b / presidents / votes / 2026-10-19 manual tests. Production rules are already ahead of `main` (additive / optional fields, so the older live site still works).
-- **2026-10-21 rules (post edit history `editCount` + `edits/{n}`, comment tombstones + `archive/body`) are deployed to the TEST project only.** They break post editing / comment deleting on the older live site, so deploy them to production (`--project default`) **together with** the `dev` → `main` merge. The 2026-10-26 rule (super admins list all invites, deployed to test) rides along in the same deploy, and so does the **2026-10-29 access-limit trim** — until it's deployed, approving a student with a phone number fails on the live site.
+- **GitHub Pages still on Phase 0** until the CI fix on `dev` (`vitest run --mode production`, commit `ae22522`) is merged to `main` and Deploy succeeds. Rules are already on production; only the static site is stale.
 
 ---
 
@@ -291,3 +297,4 @@ User decisions: gallery (not inline) photos, max 3 per post; quotes + divider, n
 - **2026-10-22** — Section 10 testing started. Dashboard cards open pre-filtered pages (filters / tabs in the URL); Classes page split into Active / Archived / Requests tabs with a join-requests column.
 - **2026-10-26** — Section 10 steps 1–5 pass. Built from feedback: why-pending reasons, icon-only red Delete / green Restore buttons, Moderation search incl. comments (matching threads only) + sortable headers, Moderation open to edit / pin roles with per-row actions, admin-panel post edit page, restore comments on the board. Invites rule on test only until the merge.
 - **2026-10-29** — Section 10 steps 6a / 6b pass. Fixed approve for students with a phone (rules over Firestore's 10-reads-per-write limit; trimmed, test only until the merge). Added a 30 s request limit app-wide with a "problem reaching the server" message, kept row errors from vanishing on optimistic updates, blue pencil Edit buttons, always-visible roster selection bar.
+- **2026-11-16** — Finished section 10/11 polish (Activity, badges, archive UX, dark mode). Merged to `main` and deployed Firestore rules/indexes to production. Pages deploy blocked by Vitest missing Firebase env in CI — fixed with `vitest run --mode production` on `dev` (merge pending so live can leave Phase 0).
